@@ -1,0 +1,19 @@
+{
+  "name": "My Cartoon AI",
+  "short_name": "Cartoon AI",
+  "description": "Личная студия мультфильмов с AI-помощником",
+  "lang": "ru",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#11131b",
+  "theme_color": "#11131b",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -1,13 +1,662 @@
-&lt;!doctype html&gt;&lt;html lang="ru"&gt;&lt;meta charset="utf-8"&gt;&lt;meta name="viewport" content="width=device-width,initial-scale=1"&gt;&lt;meta name="theme-color" content="#11131b"&gt;&lt;title&gt;My Cartoon AI Studio&lt;/title&gt;&lt;style&gt;
-*{box-sizing:border-box}body{margin:0;background:#11131b;color:#f5f4fb;font:15px system-ui;padding:16px}main{max-width:900px;margin:auto}h1{font-size:25px}p,small{color:#aab0c2}.hero,.panel{background:#1b2030;border:1px solid #343b52;border-radius:16px;padding:16px;margin:12px 0}.tabs,.actions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}button{background:#303750;color:white;border:0;border-radius:10px;padding:11px 14px;font-weight:650}button.active,.primary{background:#7655d9}input,textarea,select{width:100%;background:#101522;color:white;border:1px solid #3a425b;border-radius:9px;padding:11px;margin:5px 0 12px;font:inherit}textarea{min-height:110px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}.item{background:#111725;border:1px solid #343b52;border-radius:12px;padding:12px;margin:8px 0}.hidden{display:none}.muted{color:#aab0c2;font-size:13px}.danger{background:#692b40}@media(max-width:600px){body{padding:10px}}
-&lt;/style&gt;&lt;main&gt;&lt;h1&gt;🎬 My Cartoon AI&lt;/h1&gt;&lt;p&gt;Личная студия: идеи, сценарии, персонажи и раскадровка.&lt;/p&gt;&lt;div class="hero"&gt;&lt;b&gt;Рабочее пространство мультфильма&lt;/b&gt;&lt;p&gt;Проекты сохраняются в браузере. Экспортируй резервную копию, чтобы не потерять работу.&lt;/p&gt;&lt;/div&gt;&lt;div class="tabs"&gt;&lt;button class="active" data-v="project"&gt;Проект&lt;/button&gt;&lt;button data-v="script"&gt;Сценарий&lt;/button&gt;&lt;button data-v="chars"&gt;Персонажи&lt;/button&gt;&lt;button data-v="scenes"&gt;Сцены&lt;/button&gt;&lt;button data-v="backup"&gt;Экспорт&lt;/button&gt;&lt;/div&gt;
-&lt;section id="project" class="panel"&gt;&lt;h3&gt;Мой проект&lt;/h3&gt;&lt;label&gt;Название&lt;/label&gt;&lt;input id="title" placeholder="Название мультфильма"&gt;&lt;label&gt;Жанр&lt;/label&gt;&lt;select id="genre"&gt;&lt;option&gt;Приключения&lt;/option&gt;&lt;option&gt;Комедия&lt;/option&gt;&lt;option&gt;Фэнтези&lt;/option&gt;&lt;option&gt;Детектив&lt;/option&gt;&lt;option&gt;Ужасы&lt;/option&gt;&lt;/select&gt;&lt;label&gt;Идея&lt;/label&gt;&lt;textarea id="idea" placeholder="Кратко опиши историю"&gt;&lt;/textarea&gt;&lt;label&gt;Визуальный стиль&lt;/label&gt;&lt;input id="style" placeholder="3D-анимация, рисованный style..."&gt;&lt;button class="primary" id="save"&gt;Сохранить&lt;/button&gt;&lt;span id="status" class="muted"&gt;&lt;/span&gt;&lt;/section&gt;
-&lt;section id="script" class="panel hidden"&gt;&lt;h3&gt;Сценарий&lt;/h3&gt;&lt;input id="stitle" placeholder="Название сценария"&gt;&lt;textarea id="text" style="min-height:280px" placeholder="СЦЕНА 1. МЕСТО — ВРЕМЯ&amp;#10;&amp;#10;Описание действия и реплики..."&gt;&lt;/textarea&gt;&lt;button class="primary" id="savescript"&gt;Сохранить сценарий&lt;/button&gt;&lt;/section&gt;
-&lt;section id="chars" class="panel hidden"&gt;&lt;h3&gt;Персонажи&lt;/h3&gt;&lt;input id="cname" placeholder="Имя персонажа"&gt;&lt;textarea id="cdesc" placeholder="Внешность, характер, одежда, голос"&gt;&lt;/textarea&gt;&lt;button class="primary" id="addchar"&gt;Добавить персонажа&lt;/button&gt;&lt;div id="charlist" class="grid"&gt;&lt;/div&gt;&lt;/section&gt;
-&lt;section id="scenes" class="panel hidden"&gt;&lt;h3&gt;Раскадровка&lt;/h3&gt;&lt;input id="sname" placeholder="Название сцены"&gt;&lt;textarea id="sdesc" placeholder="Что происходит в кадре?"&gt;&lt;/textarea&gt;&lt;input id="cast" placeholder="Персонажи"&gt;&lt;textarea id="prompt" placeholder="Промпт для генерации изображения"&gt;&lt;/textarea&gt;&lt;button class="primary" id="addscene"&gt;Добавить сцену&lt;/button&gt;&lt;div id="scenelist" class="grid"&gt;&lt;/div&gt;&lt;/section&gt;
-&lt;section id="backup" class="panel hidden"&gt;&lt;h3&gt;Экспорт и импорт&lt;/h3&gt;&lt;button class="primary" id="export"&gt;Скачать резервную копию JSON&lt;/button&gt; &lt;button id="txt"&gt;Скачать сценарий TXT&lt;/button&gt;&lt;p&gt;&lt;label&gt;Импорт копии &lt;input type="file" id="import" accept="application/json"&gt;&lt;/label&gt;&lt;/p&gt;&lt;p class="muted"&gt;Генерация изображений, голоса и видео подключается отдельно через AI-сервисы. Эта версия не обещает бесплатный безлимит, которого у облачных генераторов нет.&lt;/p&gt;&lt;/section&gt;&lt;p class="muted"&gt;My Cartoon AI · v1.0 · Локальное сохранение&lt;/p&gt;&lt;/main&gt;
-&lt;script&gt;
-const K='mcaistudio1';let d;try{d=JSON.parse(localStorage.getItem(K))||{title:'',genre:'Приключения',idea:'',style:'',stitle:'',text:'',chars:[],scenes:[]}}catch(e){d={chars:[],scenes:[]}};d.chars=d.chars||[];d.scenes=d.scenes||[];const $=x=&gt;document.getElementById(x);function save(){localStorage.setItem(K,JSON.stringify(d));$('status').textContent=' ✓ Сохранено'}function load(){['title','genre','idea','style','stitle','text'].forEach(k=&gt;$(k).value=d[k]||'');render()}function render(){ $('charlist').innerHTML='';d.chars.forEach((c,i)=&gt;{let e=document.createElement('article');e.className='item';e.textContent=c.n+' — '+c.d;let b=document.createElement('button');b.className='danger';b.textContent='Удалить';b.onclick=()=&gt;{d.chars.splice(i,1);save();render()};e.append(b);$('charlist').append(e)});$('scenelist').innerHTML='';d.scenes.forEach((s,i)=&gt;{let e=document.createElement('article');e.className='item';e.textContent=s.n+'\n'+s.d+'\nПерсонажи: '+s.c+'\nПромпт: '+s.p;let b=document.createElement('button');b.className='danger';b.textContent='Удалить';b.onclick=()=&gt;{d.scenes.splice(i,1);save();render()};e.append(b);$('scenelist').append(e)})}
-document.querySelectorAll('[data-v]').forEach(b=&gt;b.onclick=()=&gt;{document.querySelectorAll('[data-v]').forEach(x=&gt;x.classList.toggle('active',x===b));['project','script','chars','scenes','backup'].forEach(x=&gt;$(x).classList.toggle('hidden',x!==b.dataset.v))});
-$('save').onclick=()=&gt;{['title','genre','idea','style'].forEach(k=&gt;d[k]=$(k).value);save()};$('savescript').onclick=()=&gt;{d.stitle=$('stitle').value;d.text=$('text').value;save()};$('addchar').onclick=()=&gt;{if(!$('cname').value.trim())return alert('Укажи имя');d.chars.push({n:$('cname').value,d:$('cdesc').value});$('cname').value='';$('cdesc').value='';save();render()};$('addscene').onclick=()=&gt;{if(!$('sname').value.trim())return alert('Укажи название сцены');d.scenes.push({n:$('sname').value,d:$('sdesc').value,c:$('cast').value,p:$('prompt').value});['sname','sdesc','cast','prompt'].forEach(k=&gt;$(k).value='');save();render()};function dl(n,t,m){let a=document.createElement('a'),u=URL.createObjectURL(new Blob([t],{type:m}));a.href=u;a.download=n;a.click();setTimeout(()=&gt;URL.revokeObjectURL(u),1000)}$('export').onclick=()=&gt;dl('cartoon-studio-backup.json',JSON.stringify(d,null,2),'application/json');$('txt').onclick=()=&gt;dl('script.txt',(d.stitle||'Сценарий')+'\n\n'+d.text,'text/plain;charset=utf-8');$('import').onchange=async e=&gt;{try{let x=JSON.parse(await e.target.files[0].text());if(!x||!Array.isArray(x.chars)||!Array.isArray(x.scenes))throw 0;d=x;save();load();alert('Импорт выполнен')}catch(z){alert('Файл резервной копии не распознан')}e.target.value=''};load();
-&lt;/script&gt;&lt;/html&gt;
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#11131b">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <title>My Cartoon AI Studio</title>
+  <style>
+    *{box-sizing:border-box}
+    body{margin:0;background:#11131b;color:#f5f4fb;font:15px system-ui;padding:16px;padding-bottom:calc(16px + env(safe-area-inset-bottom))}
+    main{max-width:900px;margin:auto}
+    h1{font-size:25px}
+    p,small{color:#aab0c2}
+    .hero,.panel{background:#1b2030;border:1px solid #343b52;border-radius:16px;padding:16px;margin:12px 0}
+    .tabs,.actions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+    button{background:#303750;color:white;border:0;border-radius:10px;padding:11px 14px;font-weight:650;cursor:pointer}
+    button:disabled{opacity:.6;cursor:wait}
+    button.active,.primary{background:#7655d9}
+    input,textarea,select{width:100%;background:#101522;color:white;border:1px solid #3a425b;border-radius:9px;padding:11px;margin:5px 0 12px;font:inherit}
+    textarea{min-height:110px}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
+    .item{background:#111725;border:1px solid #343b52;border-radius:12px;padding:12px;margin:8px 0;white-space:pre-wrap}
+    .hidden{display:none}
+    .muted{color:#aab0c2;font-size:13px}
+    .danger{background:#692b40}
+    .error{color:#ff9eae}
+    #result{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55}
+    .chat-log{height:min(55vh,520px);overflow:auto;background:#111725;border:1px solid #343b52;border-radius:12px;padding:12px;margin:12px 0}
+    .chat-message{max-width:85%;padding:11px 13px;border-radius:12px;margin:8px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+    .chat-message.user{margin-left:auto;background:#493a77}
+    .chat-message.assistant{background:#252c40}
+    .chat-form textarea{min-height:80px}
+    .chat-actions{display:flex;gap:8px;flex-wrap:wrap}
+    .chat-attachments{padding:8px 0}
+    .location-box{border:1px solid #343b52;border-radius:12px;padding:12px;margin:12px 0}
+    .location-toggle{display:flex;align-items:flex-start;gap:9px}
+    .location-toggle input{width:auto;margin:4px 0}
+    @media(max-width:600px){body{padding:10px}}
+  </style>
+</head>
+<body>
+<main>
+  <h1>🎬 My Cartoon AI</h1>
+  <p>Личная студия: идеи, сценарии, персонажи и раскадровка.</p>
+  <div class="hero">
+    <b>Рабочее пространство мультфильма</b>
+    <p>Проекты сохраняются в браузере. Экспортируй резервную копию, чтобы не потерять работу.</p>
+  </div>
+  <div class="tabs">
+    <button class="active" data-v="project">Проект</button>
+    <button data-v="chat">Чат со мной</button>
+    <button data-v="ai">GPT / Claude</button>
+    <button data-v="script">Сценарий</button>
+    <button data-v="chars">Персонажи</button>
+    <button data-v="scenes">Сцены</button>
+    <button data-v="backup">Экспорт</button>
+    <button id="logout">Выйти</button>
+  </div>
+
+  <section id="project" class="panel">
+    <h3>Мой проект</h3>
+    <label for="title">Название</label>
+    <input id="title" placeholder="Название мультфильма">
+    <label for="genre">Жанр</label>
+    <select id="genre">
+      <option>Приключения</option><option>Комедия</option><option>Фэнтези</option><option>Детектив</option><option>Ужасы</option>
+    </select>
+    <label for="idea">Идея</label>
+    <textarea id="idea" placeholder="Кратко опиши историю"></textarea>
+    <label for="style">Визуальный стиль</label>
+    <input id="style" placeholder="3D-анимация, рисованный стиль...">
+    <button class="primary" id="save">Сохранить</button>
+    <span id="status" class="muted"></span>
+  </section>
+
+  <section id="ai" class="panel hidden">
+    <h3>AI-помощник мультфильма</h3>
+    <p class="muted">Выбери модель и задачу. AI получит описание проекта, но не ключи доступа.</p>
+    <label for="provider">Модель</label>
+    <select id="provider">
+      <option value="openai">OpenAI GPT</option>
+      <option value="anthropic">Anthropic Claude</option>
+    </select>
+    <p id="providerStatus" class="muted" aria-live="polite">Проверяю доступность моделей...</p>
+    <label for="task">Что сделать</label>
+    <select id="task">
+      <option value="idea">Развить идею</option>
+      <option value="script">Написать сценарий</option>
+      <option value="character">Придумать персонажа</option>
+      <option value="scene">Описать сцену и промпт для изображения</option>
+    </select>
+    <label for="request">Дополнительные пожелания</label>
+    <textarea id="request" placeholder="Например: для детей 6–9 лет, добрый юмор, короткие реплики"></textarea>
+    <button class="primary" id="generate">Сгенерировать</button>
+    <p id="generationStatus" class="muted" aria-live="polite"></p>
+    <div id="result" class="item hidden"></div>
+    <button id="insertResult" class="hidden">Добавить результат в сценарий</button>
+  </section>
+
+  <section id="chat" class="panel hidden">
+    <h3>Чат с AI-помощником</h3>
+    <p class="muted">Запись запускается только по нажатию; речь распознаёт браузер/iPhone, студия не сохраняет аудио. Фото и файлы отправляются выбранной AI-модели только вместе с сообщением.</p>
+    <div class="location-box">
+      <button id="toggleLocation" type="button">Включить геолокацию</button>
+      <p id="locationStatus" class="muted" aria-live="polite">Геолокация выключена</p>
+      <label class="location-toggle" for="shareLocation">
+        <input id="shareLocation" type="checkbox">
+        <span>Передавать текущие координаты AI вместе с каждым сообщением, пока геолокация включена</span>
+      </label>
+      <p class="muted">Safari запросит разрешение. Координаты не сохраняются приложением; при включённом переключателе они отправляются выбранному AI-провайдеру только при отправке сообщения. Слежение останавливается, когда страница скрыта.</p>
+    </div>
+    <label for="chatProvider">Модель</label>
+    <select id="chatProvider">
+      <option value="openai">OpenAI GPT</option>
+      <option value="anthropic">Anthropic Claude</option>
+    </select>
+    <p id="chatProviderStatus" class="muted" aria-live="polite"></p>
+    <div id="chatLog" class="chat-log" role="log" aria-live="polite" aria-relevant="additions"></div>
+    <form id="chatForm" class="chat-form">
+      <label for="chatInput">Твоё сообщение</label>
+      <textarea id="chatInput" maxlength="2500" placeholder="Напиши, чем помочь..." required></textarea>
+      <label for="chatFiles">Прикрепить до 3 фото или текстовых файлов</label>
+      <input id="chatFiles" type="file" accept="image/jpeg,image/png,image/webp,.txt,text/plain" multiple>
+      <div id="chatAttachments" class="chat-attachments muted" aria-live="polite"></div>
+      <div class="chat-actions">
+        <button id="recordChat" type="button">🎙️ Голосовой ввод</button>
+        <button id="voiceReplies" type="button" aria-pressed="true">🔊 Озвучивание: вкл</button>
+        <button class="primary" id="sendChat" type="submit">Отправить</button>
+        <button id="clearChat" type="button">Очистить переписку</button>
+      </div>
+    </form>
+    <p id="chatStatus" class="muted" aria-live="polite"></p>
+  </section>
+
+  <section id="script" class="panel hidden">
+    <h3>Сценарий</h3>
+    <input id="stitle" placeholder="Название сценария">
+    <textarea id="text" style="min-height:280px" placeholder="СЦЕНА 1. МЕСТО — ВРЕМЯ&#10;&#10;Описание действия и реплики..."></textarea>
+    <button class="primary" id="savescript">Сохранить сценарий</button>
+  </section>
+
+  <section id="chars" class="panel hidden">
+    <h3>Персонажи</h3>
+    <input id="cname" placeholder="Имя персонажа">
+    <textarea id="cdesc" placeholder="Внешность, характер, одежда, голос"></textarea>
+    <button class="primary" id="addchar">Добавить персонажа</button>
+    <div id="charlist" class="grid"></div>
+  </section>
+
+  <section id="scenes" class="panel hidden">
+    <h3>Раскадровка</h3>
+    <input id="sname" placeholder="Название сцены">
+    <textarea id="sdesc" placeholder="Что происходит в кадре?"></textarea>
+    <input id="cast" placeholder="Персонажи">
+    <textarea id="prompt" placeholder="Промпт для генерации изображения"></textarea>
+    <button class="primary" id="addscene">Добавить сцену</button>
+    <div id="scenelist" class="grid"></div>
+  </section>
+
+  <section id="backup" class="panel hidden">
+    <h3>Экспорт и импорт</h3>
+    <button class="primary" id="export">Скачать резервную копию JSON</button>
+    <button id="txt">Скачать сценарий TXT</button>
+    <p><label for="import">Импорт копии</label><input type="file" id="import" accept="application/json"></p>
+    <p class="muted">Для AI-функций нужны API-ключи OpenAI и/или Anthropic. Они хранятся на сервере и не попадают в браузер.</p>
+  </section>
+  <p class="muted">My Cartoon AI · локальное сохранение</p>
+</main>
+<script>
+const K='mcaistudio1';
+let d;
+try {
+  d=JSON.parse(localStorage.getItem(K))||{title:'',genre:'Приключения',idea:'',style:'',stitle:'',text:'',chars:[],scenes:[]};
+} catch {
+  d={title:'',genre:'Приключения',idea:'',style:'',stitle:'',text:'',chars:[],scenes:[]};
+}
+d.chars=Array.isArray(d.chars)?d.chars:[];
+d.scenes=Array.isArray(d.scenes)?d.scenes:[];
+d.chat=Array.isArray(d.chat)
+  ?d.chat.filter(message=>message&&['user','assistant'].includes(message.role)&&typeof message.content==='string').slice(-50)
+  :[];
+const $=id=>document.getElementById(id);
+let generatedText='';
+let chatBusy=false;
+let voiceRepliesEnabled=d.voiceReplies!==false;
+let locationWatchId=null;
+let currentPosition=null;
+
+function save(){
+  localStorage.setItem(K,JSON.stringify(d));
+  $('status').textContent=' ✓ Сохранено';
+}
+function render(){
+  $('charlist').replaceChildren();
+  d.chars.forEach((character,index)=>{
+    const item=document.createElement('article');
+    item.className='item';
+    item.textContent=character.n+' — '+character.d;
+    const remove=document.createElement('button');
+    remove.className='danger';
+    remove.textContent='Удалить';
+    remove.onclick=()=>{d.chars.splice(index,1);save();render()};
+    item.append(remove);
+    $('charlist').append(item);
+  });
+  $('scenelist').replaceChildren();
+  d.scenes.forEach((scene,index)=>{
+    const item=document.createElement('article');
+    item.className='item';
+    item.textContent=scene.n+'\n'+scene.d+'\nПерсонажи: '+scene.c+'\nПромпт: '+scene.p;
+    const remove=document.createElement('button');
+    remove.className='danger';
+    remove.textContent='Удалить';
+    remove.onclick=()=>{d.scenes.splice(index,1);save();render()};
+    item.append(remove);
+    $('scenelist').append(item);
+  });
+  renderChat();
+}
+function renderChat(){
+  const log=$('chatLog');
+  log.replaceChildren();
+  if(!d.chat.length){
+    const empty=document.createElement('p');
+    empty.className='muted';
+    empty.textContent='Начни разговор — я помогу с мультфильмом и другими вопросами.';
+    log.append(empty);
+    return;
+  }
+  d.chat.forEach(message=>{
+    const bubble=document.createElement('div');
+    bubble.className='chat-message '+(message.role==='user'?'user':'assistant');
+    bubble.textContent=message.content;
+    log.append(bubble);
+  });
+  log.scrollTop=log.scrollHeight;
+}
+function load(){
+  ['title','genre','idea','style','stitle','text'].forEach(key=>$(key).value=d[key]||'');
+  const provider=['openai','anthropic'].includes(d.provider)?d.provider:'openai';
+  $('provider').value=provider;
+  $('chatProvider').value=provider;
+  $('shareLocation').checked=d.shareLocationWithAI!==false;
+  updateVoiceRepliesButton();
+  render();
+}
+function projectContext(){
+  const project={
+    title:$('title').value,
+    genre:$('genre').value,
+    idea:$('idea').value,
+    style:$('style').value,
+    characters:d.chars,
+    scenes:d.scenes
+  };
+  return JSON.stringify(project,null,2);
+}
+document.querySelectorAll('[data-v]').forEach(button=>{
+  button.onclick=()=>{
+    document.querySelectorAll('[data-v]').forEach(tab=>tab.classList.toggle('active',tab===button));
+    ['project','chat','ai','script','chars','scenes','backup'].forEach(id=>$(id).classList.toggle('hidden',id!==button.dataset.v));
+  };
+});
+$('save').onclick=()=>{
+  ['title','genre','idea','style'].forEach(key=>d[key]=$(key).value);
+  save();
+};
+$('savescript').onclick=()=>{d.stitle=$('stitle').value;d.text=$('text').value;save()};
+$('addchar').onclick=()=>{
+  if(!$('cname').value.trim())return alert('Укажи имя');
+  d.chars.push({n:$('cname').value,d:$('cdesc').value});
+  $('cname').value='';$('cdesc').value='';
+  save();render();
+};
+$('addscene').onclick=()=>{
+  if(!$('sname').value.trim())return alert('Укажи название сцены');
+  d.scenes.push({n:$('sname').value,d:$('sdesc').value,c:$('cast').value,p:$('prompt').value});
+  ['sname','sdesc','cast','prompt'].forEach(key=>$(key).value='');
+  save();render();
+};
+function download(name,text,mime){
+  const link=document.createElement('a');
+  const url=URL.createObjectURL(new Blob([text],{type:mime}));
+  link.href=url;link.download=name;link.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+$('export').onclick=()=>download('cartoon-studio-backup.json',JSON.stringify(d,null,2),'application/json');
+$('txt').onclick=()=>download('script.txt',(d.stitle||'Сценарий')+'\n\n'+d.text,'text/plain;charset=utf-8');
+$('import').onchange=async event=>{
+  try{
+    const file=event.target.files[0];
+    if(!file) return;
+    const imported=JSON.parse(await file.text());
+    if(!imported||!Array.isArray(imported.chars)||!Array.isArray(imported.scenes))throw new Error('Invalid backup');
+    d=imported;save();load();alert('Импорт выполнен');
+  }catch{
+    alert('Файл резервной копии не распознан');
+  }
+  event.target.value='';
+};
+async function checkProviderAvailability(){
+  try{
+    const response=await fetch('/api/status');
+    if(!response.ok)throw new Error('Не удалось проверить подключение');
+    const status=await response.json();
+    const selected=$('provider').value;
+    const available=selected==='openai'?status.openai:status.anthropic;
+    $('providerStatus').textContent=available
+      ?'Модель подключена'
+      :'Для этой модели не задан API-ключ на сервере';
+    $('providerStatus').classList.toggle('error',!available);
+    $('chatProviderStatus').textContent=available
+      ?'Модель подключена'
+      :'Для этой модели не задан API-ключ на сервере';
+    $('chatProviderStatus').classList.toggle('error',!available);
+  }catch{
+    $('providerStatus').textContent='Запусти приложение командой npm start, чтобы подключить AI';
+    $('providerStatus').classList.add('error');
+    $('chatProviderStatus').textContent='Не удалось проверить подключение к AI';
+    $('chatProviderStatus').classList.add('error');
+  }
+}
+$('provider').onchange=()=>{
+  $('chatProvider').value=$('provider').value;
+  d.provider=$('provider').value;
+  save();
+  checkProviderAvailability();
+};
+$('chatProvider').onchange=()=>{
+  $('provider').value=$('chatProvider').value;
+  d.provider=$('chatProvider').value;
+  save();
+  checkProviderAvailability();
+};
+$('generate').onclick=async()=>{
+  const button=$('generate');
+  const status=$('generationStatus');
+  const result=$('result');
+  button.disabled=true;
+  status.classList.remove('error');
+  status.textContent='Генерирую...';
+  result.classList.add('hidden');
+  $('insertResult').classList.add('hidden');
+  const taskLabels={
+    idea:'Развить идею мультфильма',
+    script:'Написать сценарий мультфильма',
+    character:'Придумать персонажа',
+    scene:'Описать сцену и создать промпт для генерации изображения'
+  };
+  const prompt=[
+    'Ты — помощник сценариста мультфильмов. Отвечай на русском языке.',
+    'Задача: '+taskLabels[$('task').value]+'.',
+    'Контекст проекта (JSON):\n'+projectContext(),
+    'Пожелания пользователя: '+($('request').value.trim()||'нет')
+  ].join('\n\n');
+  try{
+    const response=await fetch('/api/generate',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({provider:$('provider').value,prompt})
+    });
+    const data=await response.json();
+    if(!response.ok)throw new Error(data.error||'Ошибка генерации');
+    generatedText=data.text;
+    result.textContent=generatedText;
+    result.classList.remove('hidden');
+    $('insertResult').classList.remove('hidden');
+    status.textContent='Готово';
+  }catch(error){
+    status.textContent=error.message||'Не удалось связаться с AI-сервисом';
+    status.classList.add('error');
+  }finally{
+    button.disabled=false;
+  }
+};
+$('insertResult').onclick=()=>{
+  d.text=(d.text?d.text+'\n\n':'')+generatedText;
+  $('text').value=d.text;
+  save();
+  document.querySelector('[data-v="script"]').click();
+};
+let selectedChatFiles=[];
+const MAX_CHAT_FILES=3;
+const MAX_CHAT_IMAGE_BYTES=2*1024*1024;
+const MAX_CHAT_TOTAL_IMAGE_BYTES=3*1024*1024;
+const MAX_CHAT_TEXT_BYTES=100*1024;
+
+function renderSelectedChatFiles(){
+  $('chatAttachments').textContent=selectedChatFiles.length
+    ?'Будут отправлены: '+selectedChatFiles.map(file=>file.name).join(', ')
+    :'';
+}
+function updateVoiceRepliesButton(){
+  const button=$('voiceReplies');
+  button.setAttribute('aria-pressed',String(voiceRepliesEnabled));
+  button.textContent=voiceRepliesEnabled?'🔊 Озвучивание: вкл':'🔇 Озвучивание: выкл';
+}
+function speakChatReply(text){
+  if(!voiceRepliesEnabled)return;
+  if(!window.speechSynthesis||!window.SpeechSynthesisUtterance){
+    $('chatStatus').textContent='Озвучивание не поддерживается этим браузером';
+    return;
+  }
+  window.speechSynthesis.cancel();
+  const utterance=new window.SpeechSynthesisUtterance(text);
+  utterance.lang='ru-RU';
+  const russianVoice=window.speechSynthesis.getVoices().find(voice=>typeof voice.lang==='string'&&voice.lang.toLowerCase().startsWith('ru'));
+  if(russianVoice)utterance.voice=russianVoice;
+  utterance.onend=()=>{$('chatStatus').textContent='Ответ озвучен'};
+  utterance.onerror=()=>{
+    $('chatStatus').textContent='Не удалось озвучить ответ';
+    $('chatStatus').classList.add('error');
+  };
+  window.speechSynthesis.speak(utterance);
+}
+function readImageAsDataUrl(file){
+  return new Promise((resolve,reject)=>{
+    const reader=new FileReader();
+    reader.onload=()=>resolve(reader.result);
+    reader.onerror=()=>reject(new Error('Не удалось прочитать изображение'));
+    reader.readAsDataURL(file);
+  });
+}
+$('chatFiles').onchange=async event=>{
+  const files=Array.from(event.target.files||[]);
+  $('chatStatus').classList.remove('error');
+  try{
+    if(files.length>MAX_CHAT_FILES)throw new Error('Можно прикрепить не более трёх файлов');
+    let imageBytes=0;
+    selectedChatFiles=await Promise.all(files.map(async file=>{
+      if(['image/jpeg','image/png','image/webp'].includes(file.type)){
+        if(file.size>MAX_CHAT_IMAGE_BYTES)throw new Error('Каждое фото должно быть меньше 2 МБ');
+        imageBytes+=file.size;
+        if(imageBytes>MAX_CHAT_TOTAL_IMAGE_BYTES)throw new Error('Общий размер фото не должен превышать 3 МБ');
+        const dataUrl=await readImageAsDataUrl(file);
+        return {
+          name:file.name,
+          type:'image',
+          mimeType:file.type,
+          data:dataUrl.slice(dataUrl.indexOf(',')+1)
+        };
+      }
+      if(file.type==='text/plain'||file.name.toLowerCase().endsWith('.txt')){
+        if(file.size>MAX_CHAT_TEXT_BYTES)throw new Error('Текстовый файл должен быть меньше 100 КБ');
+        return {name:file.name,type:'text',content:await file.text()};
+      }
+      throw new Error('Выбери фото JPEG, PNG, WebP или текстовый файл TXT');
+    }));
+    renderSelectedChatFiles();
+  }catch(error){
+    selectedChatFiles=[];
+    event.target.value='';
+    renderSelectedChatFiles();
+    $('chatStatus').textContent=error.message||'Не удалось прочитать файл';
+    $('chatStatus').classList.add('error');
+  }
+};
+$('toggleLocation').onclick=()=>{
+  if(locationWatchId!==null){
+    navigator.geolocation.clearWatch(locationWatchId);
+    locationWatchId=null;
+    currentPosition=null;
+    $('toggleLocation').textContent='Включить геолокацию';
+    $('locationStatus').textContent='Геолокация выключена';
+    return;
+  }
+  if(!navigator.geolocation){
+    $('locationStatus').textContent='Этот браузер не поддерживает геолокацию';
+    return;
+  }
+  if(!window.isSecureContext){
+    $('locationStatus').textContent='Для геолокации открой приложение по HTTPS';
+    return;
+  }
+  $('locationStatus').textContent='Запрашиваю разрешение на местоположение...';
+  locationWatchId=navigator.geolocation.watchPosition(
+    position=>{
+      currentPosition=position;
+      const {latitude,longitude,accuracy}=position.coords;
+      $('toggleLocation').textContent='Выключить геолокацию';
+      $('locationStatus').textContent='Местоположение обновлено. Точность около '+Math.round(accuracy)+' м'+
+        ($('shareLocation').checked?' · будет передано с сообщением':' · передача AI выключена');
+    },
+    error=>{
+      if(locationWatchId!==null)navigator.geolocation.clearWatch(locationWatchId);
+      locationWatchId=null;
+      currentPosition=null;
+      $('toggleLocation').textContent='Включить геолокацию';
+      const messages={
+        1:'Доступ запрещён. Разреши геолокацию для сайта в настройках Safari.',
+        2:'Не удалось определить местоположение устройства.',
+        3:'Истекло время ожидания геолокации.'
+      };
+      $('locationStatus').textContent=messages[error.code]||'Не удалось получить геолокацию';
+    },
+    {enableHighAccuracy:false,maximumAge:15000,timeout:20000}
+  );
+};
+$('shareLocation').onchange=()=>{
+  d.shareLocationWithAI=$('shareLocation').checked;
+  save();
+  if(currentPosition){
+    $('locationStatus').textContent='Местоположение обновлено'+
+      ($('shareLocation').checked?' · будет передано с сообщением':' · передача AI выключена');
+  }
+};
+$('chatForm').onsubmit=async event=>{
+  event.preventDefault();
+  if(chatBusy)return;
+  const content=$('chatInput').value.trim();
+  if(!content)return;
+
+  chatBusy=true;
+  $('sendChat').disabled=true;
+  $('chatInput').disabled=true;
+  $('chatStatus').classList.remove('error');
+  $('chatStatus').textContent='Отправляю сообщение...';
+  const attachmentNames=selectedChatFiles.map(file=>file.name);
+  const displayContent=attachmentNames.length
+    ?content+'\n[Прикреплено: '+attachmentNames.join(', ')+']'
+    :content;
+  d.chat.push({role:'user',content:displayContent});
+  d.chat=d.chat.slice(-50);
+  renderChat();
+
+  const history=d.chat.slice(0,-1).slice(-6).map(message=>
+    (message.role==='user'?'Александр':'Помощник')+': '+message.content.slice(0,400)
+  ).join('\n\n');
+  const textFiles=selectedChatFiles.filter(file=>file.type==='text');
+  const fileContext=textFiles.map(file=>
+    'Файл '+file.name+':\n'+file.content
+  ).join('\n\n').slice(0,3000);
+  const locationContext=$('shareLocation').checked&&currentPosition
+    ?'Текущее местоположение Александра, полученное с его разрешения: широта '+
+      currentPosition.coords.latitude+', долгота '+currentPosition.coords.longitude+
+      ', точность около '+Math.round(currentPosition.coords.accuracy)+' м. Используй эти координаты только если они нужны для ответа.'
+    :'';
+  const prompt=[
+    'Ты — AI-помощник Александра в студии My Cartoon AI. Отвечай сразу по сути, кратко и по-русски; не затягивай вступление. Общайся тепло и помогай с любыми вопросами и созданием мультфильма. Не обещай мгновенный ответ: скорость зависит от AI-сервиса. Не утверждай, что ты буквально тот же экземпляр ChatGPT из другого приложения.',
+    'Контекст проекта (JSON, может быть обрезан):\n'+projectContext().slice(0,1200),
+    'Последние сообщения переписки:\n'+history,
+    'Новое сообщение Александра:\n'+content,
+    locationContext,
+    fileContext?'Содержимое выбранных текстовых файлов:\n'+fileContext:'',
+    'Ответь на новое сообщение. Если прикреплено фото, учитывай его содержимое.'
+  ].join('\n\n');
+
+  try{
+    save();
+    const images=selectedChatFiles
+      .filter(file=>file.type==='image')
+      .map(({mimeType,data})=>({mimeType,data}));
+    const response=await fetch('/api/generate',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({provider:$('chatProvider').value,prompt,attachments:images})
+    });
+    const data=await response.json();
+    if(!response.ok)throw new Error(data.error||'Ошибка генерации');
+    $('chatInput').value='';
+    selectedChatFiles=[];
+    $('chatFiles').value='';
+    renderSelectedChatFiles();
+    d.chat.push({role:'assistant',content:data.text});
+    d.chat=d.chat.slice(-50);
+    save();
+    renderChat();
+    $('chatStatus').textContent=voiceRepliesEnabled?'Ответ получен, озвучиваю':'Ответ получен';
+    speakChatReply(data.text);
+  }catch(error){
+    $('chatStatus').textContent=error.message||'Не удалось связаться с AI-сервисом';
+    $('chatStatus').classList.add('error');
+  }finally{
+    chatBusy=false;
+    $('sendChat').disabled=false;
+    $('chatInput').disabled=false;
+    $('chatInput').focus();
+  }
+};
+document.addEventListener('visibilitychange',()=>{
+  if(document.visibilityState==='hidden'&&locationWatchId!==null){
+    navigator.geolocation.clearWatch(locationWatchId);
+    locationWatchId=null;
+    currentPosition=null;
+    $('toggleLocation').textContent='Включить геолокацию';
+    $('locationStatus').textContent='Отслеживание остановлено: страница скрыта';
+  }
+});
+$('chatInput').onkeydown=event=>{
+  if(event.key==='Enter'&&!event.shiftKey){
+    event.preventDefault();
+    $('chatForm').requestSubmit();
+  }
+};
+$('clearChat').onclick=()=>{
+  if(!d.chat.length||!confirm('Очистить всю переписку?'))return;
+  d.chat=[];
+  save();
+  renderChat();
+  $('chatStatus').textContent='Переписка очищена';
+};
+function startVoiceInput(){
+  const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!Recognition){
+    $('chatStatus').textContent='Голосовой ввод в браузере недоступен. Нажми значок микрофона на клавиатуре iPhone.';
+    $('chatInput').focus();
+    return;
+  }
+  const recognition=new Recognition();
+  recognition.lang='ru-RU';
+  recognition.interimResults=false;
+  recognition.maxAlternatives=1;
+  $('recordChat').textContent='Стоп';
+  $('chatStatus').classList.remove('error');
+  $('chatStatus').textContent='Слушаю... нажми «Стоп», когда закончишь.';
+  $('recordChat').onclick=()=>recognition.stop();
+  let receivedTranscript=false;
+  recognition.onresult=event=>{
+    const transcript=event.results[0][0].transcript;
+    $('chatInput').value=[$('chatInput').value.trim(),transcript].filter(Boolean).join(' ');
+    receivedTranscript=true;
+  };
+  recognition.onerror=()=>{
+    $('chatStatus').textContent='Микрофон недоступен или диктовка прервана';
+    $('chatStatus').classList.add('error');
+  };
+  recognition.onend=()=>{
+    $('recordChat').textContent='🎙️ Голосовой ввод';
+    $('recordChat').onclick=startVoiceInput;
+    if(receivedTranscript)$('chatForm').requestSubmit();
+  };
+  try{
+    recognition.start();
+  }catch{
+    $('chatStatus').textContent='Не удалось запустить голосовой ввод';
+    $('chatStatus').classList.add('error');
+    $('recordChat').textContent='🎙️ Голосовой ввод';
+    $('recordChat').onclick=startVoiceInput;
+  }
+}
+$('recordChat').onclick=startVoiceInput;
+$('voiceReplies').onclick=()=>{
+  voiceRepliesEnabled=!voiceRepliesEnabled;
+  d.voiceReplies=voiceRepliesEnabled;
+  if(!voiceRepliesEnabled&&window.speechSynthesis)window.speechSynthesis.cancel();
+  updateVoiceRepliesButton();
+  save();
+  $('chatStatus').textContent=voiceRepliesEnabled?'Ответы будут озвучиваться':'Озвучивание ответов выключено';
+};
+$('logout').onclick=async()=>{
+  await fetch('/api/logout',{method:'POST'});
+  location.replace('/');
+};
+load();
+checkProviderAvailability();
+</script>
+</body>
+</html>
