@@ -1,4 +1,5 @@
 const assert = require('node:assert/strict');
+const { spawnSync } = require('node:child_process');
 const fs = require('node:fs');
 const path = require('node:path');
 const { after, before, test } = require('node:test');
@@ -64,7 +65,9 @@ test('serves the studio as HTML', async () => {
 
   for (const [asset, contentType] of [
     ['/anime.html', /text\/html/],
-    ['/storyboard.pdf', /application\/pdf/]
+    ['/storyboard.pdf', /application\/pdf/],
+    ['/vendor/three.module.js', /text\/javascript/],
+    ['/vendor/three.core.js', /text\/javascript/]
   ]) {
     const assetResponse = await fetch(`${baseUrl}${asset}`, { headers: { Cookie: cookie } });
     assert.equal(assetResponse.status, 200);
@@ -84,12 +87,30 @@ test('browser script has valid JavaScript syntax', () => {
   assert.match(html, /id="chatForm"/);
   assert.doesNotThrow(() => new Function(script[1]));
   const animatic = fs.readFileSync(path.join(__dirname, '..', 'anime.html'), 'utf8');
-  const animaticScripts = [...animatic.matchAll(/<script>([\s\S]*?)<\/script>/g)];
+  const animaticScripts = [...animatic.matchAll(/<script type="module">([\s\S]*?)<\/script>/g)];
   assert.ok(animaticScripts.length, 'expected animatic controls');
   for (const [, animaticScript] of animaticScripts) {
-    assert.doesNotThrow(() => new Function(animaticScript));
+    const result = spawnSync(process.execPath, ['--input-type=module', '--check'], { input: animaticScript, encoding: 'utf8' });
+    assert.equal(result.status, 0, result.stderr);
   }
   assert.match(animatic, /Искра-хранительница/);
+  assert.match(animatic, /WebGLRenderer/);
+  assert.match(animatic, /new THREE\.PerspectiveCamera/);
+  assert.match(animatic, /new THREE\.MeshStandardMaterial/);
+  assert.match(animatic, /new THREE\.Points\(rainGeometry,rainMaterial\)/);
+  assert.match(animatic, /new THREE\.PointsMaterial/);
+  assert.match(animatic, /new URL\('\.\/vendor\/three\.module\.js', import\.meta\.url\)/);
+  assert.match(animatic, /prefers-reduced-motion/);
+  assert.match(animatic, /function scheduleRender/);
+});
+
+test('bundles the Three.js license and module graph for static hosting', () => {
+  const vendorDir = path.join(__dirname, '..', 'vendor');
+  for (const file of ['THREE-LICENSE.txt', 'three.module.js', 'three.core.js']) {
+    assert.ok(fs.statSync(path.join(vendorDir, file)).size > 0, `${file} should be bundled`);
+  }
+  const moduleSource = fs.readFileSync(path.join(vendorDir, 'three.module.js'), 'utf8');
+  assert.match(moduleSource, /from '\.\/three\.core\.js'/);
 });
 
 test('generates text with the selected OpenAI or Claude provider', async t => {

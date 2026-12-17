@@ -17,7 +17,9 @@ const PUBLIC_ASSETS = new Map([
 ]);
 const PRIVATE_ASSETS = new Map([
   ['/anime.html', ['anime.html', 'text/html; charset=utf-8']],
-  ['/storyboard.pdf', ['storyboard.pdf', 'application/pdf']]
+  ['/storyboard.pdf', ['storyboard.pdf', 'application/pdf']],
+  ['/vendor/three.module.js', ['vendor/three.module.js', 'text/javascript; charset=utf-8']],
+  ['/vendor/three.core.js', ['vendor/three.core.js', 'text/javascript; charset=utf-8']]
 ]);
 
 const LOGIN_HTML = `<!doctype html>
