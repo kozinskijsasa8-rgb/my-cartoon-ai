@@ -10,13 +10,13 @@
   <link rel="icon" href="/icon.svg" type="image/svg+xml">
   <title>My Cartoon AI Studio</title>
   <style>
-    *{box-sizing:border-box}
+ *{box-sizing:border-box}
     body{margin:0;background:#11131b;color:#f5f4fb;font:15px system-ui;padding:16px;padding-bottom:calc(16px + env(safe-area-inset-bottom))}
     main{max-width:900px;margin:auto}
     h1{font-size:25px}
     p,small{color:#aab0c2}
-    .hero,.panel{background:#1b2030;border:1px solid #343b52;border-radius:16px;padding:16px;margin:12px 0}
-    .tabs,.actions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+ .hero,.panel{background:#1b2030;border:1px solid #343b52;border-radius:16px;padding:16px;margin:12px 0}
+ .tabs,.actions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
     button{background:#303750;color:white;border:0;border-radius:10px;padding:11px 14px;font-weight:650;cursor:pointer}
     .tab-link{display:inline-flex;align-items:center;background:#303750;color:white;border-radius:10px;padding:11px 14px;font-weight:650;text-decoration:none}
     .tab-link:hover{background:#7655d9}
@@ -24,18 +24,18 @@
     button.active,.primary{background:#7655d9}
     input,textarea,select{width:100%;background:#101522;color:white;border:1px solid #3a425b;border-radius:9px;padding:11px;margin:5px 0 12px;font:inherit}
     textarea{min-height:110px}
-    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
-    .item{background:#111725;border:1px solid #343b52;border-radius:12px;padding:12px;margin:8px 0;white-space:pre-wrap}
-    .hidden{display:none}
-    .muted{color:#aab0c2;font-size:13px}
-    .danger{background:#692b40}
-    .error{color:#ff9eae}
-    #result{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55}
-    .chat-log{height:min(55vh,520px);overflow:auto;background:#111725;border:1px solid #343b52;border-radius:12px;padding:12px;margin:12px 0}
-    .chat-message{max-width:85%;padding:11px 13px;border-radius:12px;margin:8px 0;white-space:pre-wrap;overflow-wrap:anywhere}
-    .chat-message.user{margin-left:auto;background:#493a77}
-    .chat-message.assistant{background:#252c40}
-    .chat-form textarea{min-height:80px}
+ .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
+ .item{background:#111725;border:1px solid #343b52;border-radius:12px;padding:12px;margin:8px 0;white-space:pre-wrap}
+ .hidden{display:none}
+ .muted{color:#aab0c2;font-size:13px}
+ .danger{background:#692b40}
+ .error{color:#ff9eae}
+ #result{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55}
+ .chat-log{height:min(55vh,520px);overflow:auto;background:#111725;border:1px solid #343b52;border-radius:12px;padding:12px;margin:12px 0}
+ .chat-message{max-width:85%;padding:11px 13px;border-radius:12px;margin:8px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+ .chat-message.user{margin-left:auto;background:#493a77}
+ .chat-message.assistant{background:#252c40}
+ .chat-form textarea{min-height:80px}
     .chat-actions{display:flex;gap:8px;flex-wrap:wrap}
     .chat-attachments{padding:8px 0}
     .location-box{border:1px solid #343b52;border-radius:12px;padding:12px;margin:12px 0}
@@ -308,7 +308,7 @@ $('import').onchange=async event=>{
 };
 async function checkProviderAvailability(){
   try{
-    const response=await fetch('/api/status');
+    const response=await fetch('https://my-cartoon-ai-studio-api.kozinskijsasa8.workers.dev/api/status');
     if(!response.ok)throw new Error('Не удалось проверить подключение');
     const status=await response.json();
     const selected=$('provider').value;
@@ -362,7 +362,7 @@ $('generate').onclick=async()=>{
     'Пожелания пользователя: '+($('request').value.trim()||'нет')
   ].join('\n\n');
   try{
-    const response=await fetch('/api/generate',{
+    const response=await fetch('https://my-cartoon-ai-studio-api.kozinskijsasa8.workers.dev/api/generate',{
       method:'POST',
       headers:{'Content-Type':'application/json'},
       body:JSON.stringify({provider:$('provider').value,prompt})
@@ -558,7 +558,7 @@ $('chatForm').onsubmit=async event=>{
     const images=selectedChatFiles
       .filter(file=>file.type==='image')
       .map(({mimeType,data})=>({mimeType,data}));
-    const response=await fetch('/api/generate',{
+    const response=await fetch('https://my-cartoon-ai-studio-api.kozinskijsasa8.workers.dev/api/generate',{
       method:'POST',
       headers:{'Content-Type':'application/json'},
       body:JSON.stringify({provider:$('chatProvider').value,prompt,attachments:images})
