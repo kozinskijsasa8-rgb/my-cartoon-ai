@@ -15,6 +15,10 @@ const PUBLIC_ASSETS = new Map([
   ['/manifest.webmanifest', ['manifest.webmanifest', 'application/manifest+json; charset=utf-8']],
   ['/icon.svg', ['icon.svg', 'image/svg+xml']]
 ]);
+const PRIVATE_ASSETS = new Map([
+  ['/anime.html', ['anime.html', 'text/html; charset=utf-8']],
+  ['/storyboard.pdf', ['storyboard.pdf', 'application/pdf']]
+]);
 
 const LOGIN_HTML = `<!doctype html>
 <html lang="ru">
@@ -284,6 +288,23 @@ function createServer({ env = process.env, fetchImpl = fetch } = {}) {
         'Content-Security-Policy': "default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'"
       });
       response.end(LOGIN_HTML);
+      return;
+    }
+
+    const privateAsset = PRIVATE_ASSETS.get(url.pathname);
+    if (request.method === 'GET' && privateAsset) {
+      response.writeHead(200, {
+        'Content-Type': privateAsset[1],
+        'Content-Disposition': url.pathname === '/storyboard.pdf'
+          ? 'attachment; filename="iskra-storyboard.pdf"'
+          : 'inline',
+        'Cache-Control': 'private, no-store',
+        'X-Content-Type-Options': 'nosniff',
+        ...(url.pathname.endsWith('.html') ? {
+          'Content-Security-Policy': "default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'"
+        } : {})
+      });
+      response.end(fs.readFileSync(path.join(__dirname, privateAsset[0])));
       return;
     }
 

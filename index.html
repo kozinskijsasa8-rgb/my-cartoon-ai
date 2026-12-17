@@ -18,6 +18,8 @@
     .hero,.panel{background:#1b2030;border:1px solid #343b52;border-radius:16px;padding:16px;margin:12px 0}
     .tabs,.actions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
     button{background:#303750;color:white;border:0;border-radius:10px;padding:11px 14px;font-weight:650;cursor:pointer}
+    .tab-link{display:inline-flex;align-items:center;background:#303750;color:white;border-radius:10px;padding:11px 14px;font-weight:650;text-decoration:none}
+    .tab-link:hover{background:#7655d9}
     button:disabled{opacity:.6;cursor:wait}
     button.active,.primary{background:#7655d9}
     input,textarea,select{width:100%;background:#101522;color:white;border:1px solid #3a425b;border-radius:9px;padding:11px;margin:5px 0 12px;font:inherit}
@@ -58,6 +60,8 @@
     <button data-v="chars">Персонажи</button>
     <button data-v="scenes">Сцены</button>
     <button data-v="backup">Экспорт</button>
+    <a class="tab-link" href="/anime.html">▶ Смотреть аниматик</a>
+    <a class="tab-link" href="/storyboard.pdf" download>Скачать сценарий PDF</a>
     <button id="logout">Выйти</button>
   </div>
 

@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#11131b">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Искра-хранительница — аниматик</title>
+  <style>
+    *{box-sizing:border-box}
+    body{margin:0;background:#11131b;color:#f5f4fb;font:15px/1.5 system-ui,sans-serif;padding:20px}
+    main{max-width:1000px;margin:auto}
+    h1{font-size:clamp(23px,5vw,36px);margin:8px 0}
+    p{color:#c4c8d7}
+    .top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+    a,.button{color:#fff;background:#303750;border:0;border-radius:10px;padding:10px 14px;text-decoration:none;font:inherit;cursor:pointer}
+    .stage{position:relative;overflow:hidden;border:1px solid #48506a;border-radius:18px;background:#111827;box-shadow:0 20px 70px #0008}
+    svg{display:block;width:100%;height:auto;aspect-ratio:16/9}
+    .rain{animation:rain 0.45s linear infinite}
+    .rain:nth-child(2n){animation-delay:-.2s;opacity:.5}
+    .monster{transform-origin:590px 380px;transition:transform 1.4s ease,filter 1s,opacity 1s}
+    .hero{transform-origin:390px 420px;transition:transform .65s ease,filter .6s}
+    .kid{transition:transform .8s ease}
+    .crystal{transform-box:fill-box;transform-origin:center;animation:pulse 1.4s ease-in-out infinite}
+    .shield,.burst,.golden{opacity:0;transition:opacity .5s}
+    .spark{animation:twinkle 1s ease-in-out infinite alternate}
+    .shot-0 .monster{transform:translateX(-20px) scale(1)}
+    .shot-1 .monster{transform:translateX(-60px) scale(1.05)}
+    .shot-1 .hero{transform:translateX(-30px)}
+    .shot-2 .monster{transform:translateX(-130px) scale(1.14) rotate(-5deg)}
+    .shot-2 .hero{transform:translate(-80px,-18px) rotate(-12deg)}
+    .shot-2 .shield{opacity:1}
+    .shot-3 .monster{transform:translateX(-80px) scale(1.08) rotate(4deg)}
+    .shot-3 .hero{transform:translate(50px,-12px) rotate(12deg)}
+    .shot-4 .monster{transform:translateX(-20px) scale(1.02)}
+    .shot-4 .hero{transform:translate(95px,-20px) rotate(-8deg)}
+    .shot-4 .crystal{animation:pulse .18s ease-in-out infinite alternate}
+    .shot-4 .burst{opacity:1}
+    .shot-5 .monster{transform:translate(10px,16px) scale(.93);filter:saturate(.35)}
+    .shot-5 .crystal{opacity:.12}
+    .shot-5 .golden{opacity:.7}
+    .shot-5 .rain{opacity:0}
+    .shot-5 .hero{transform:translate(70px,0)}
+    .shot-5 .kid{transform:translateX(-85px)}
+    .controls{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:14px 0}
+    .controls button:hover,a:hover{background:#7655d9}
+    #progress{flex:1;min-width:120px;accent-color:#9274f3}
+    .clock{font-variant-numeric:tabular-nums;color:#c4c8d7}
+    .caption{min-height:92px;background:#1b2030;border:1px solid #343b52;border-radius:14px;padding:14px}
+    .caption strong{color:#b9a7ff}
+    .sub{font-size:18px;color:white;margin:5px 0}
+    .note{font-size:13px;color:#aab0c2}
+    @keyframes rain{to{stroke-dashoffset:-28}}
+    @keyframes pulse{50%{transform:scale(1.18);filter:brightness(1.8)}}
+    @keyframes twinkle{to{opacity:.25;transform:scale(.7)}}
+    @media(max-width:600px){body{padding:10px}.stage{border-radius:11px}.controls button{padding:9px 11px}}
+    @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+  </style>
+</head>
+<body>
+<main>
+  <div class="top">
+    <div><p class="note">ОРИГИНАЛЬНЫЙ 3D-АНИМЕ АНИМАТИК · 60 СЕКУНД</p><h1>Искра-хранительница</h1></div>
+    <a href="/storyboard.pdf" download>Скачать сценарий PDF</a>
+  </div>
+  <p>Акира встаёт между каменным зверем и Мио. Ей предстоит не победить монстра, а понять, что причиняет ему боль.</p>
+  <div id="stage" class="stage shot-0" aria-label="Анимированный мультфильм">
+    <svg viewBox="0 0 960 540" role="img" aria-labelledby="svgTitle svgDesc">
+      <title id="svgTitle">Акира защищает Мио от каменного зверя</title>
+      <desc id="svgDesc">Стилизованный аниматик с ночным городом, героиней, ребёнком и монстром.</desc>
+      <defs>
+        <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#101b38"/><stop offset="1" stop-color="#343559"/></linearGradient>
+        <linearGradient id="ground" x2="0" y2="1"><stop stop-color="#343950"/><stop offset="1" stop-color="#111725"/></linearGradient>
+        <linearGradient id="armor" x2="1" y2="1"><stop stop-color="#8173cf"/><stop offset=".55" stop-color="#3b4778"/><stop offset="1" stop-color="#202842"/></linearGradient>
+        <linearGradient id="stone" x2="1" y2="1"><stop stop-color="#8a8fa2"/><stop offset=".5" stop-color="#4f566b"/><stop offset="1" stop-color="#252c3e"/></linearGradient>
+        <radialGradient id="moon"><stop stop-color="#d5d9ff" stop-opacity=".85"/><stop offset="1" stop-color="#94aaff" stop-opacity="0"/></radialGradient>
+        <radialGradient id="magic"><stop stop-color="#fff"/><stop offset=".3" stop-color="#b6ffff"/><stop offset="1" stop-color="#55baff" stop-opacity="0"/></radialGradient>
+        <filter id="glow"><feGaussianBlur stdDeviation="9" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+        <filter id="shadow"><feDropShadow dx="0" dy="12" stdDeviation="9" flood-color="#080b15" flood-opacity=".65"/></filter>
+      </defs>
+      <rect width="960" height="540" fill="url(#sky)"/>
+      <circle cx="790" cy="106" r="115" fill="url(#moon)"/>
+      <circle cx="790" cy="106" r="35" fill="#d5dcff" opacity=".8"/>
+      <g fill="#111a30" opacity=".85">
+        <path d="M0 300h85v-84h36v84h48v-128h66v128h59v-71h39v71h58v-159h75v159h50v-91h68v91h43v-126h75v126h48v-80h53v80h57v-155h62v155h47v240H0z"/>
+      </g>
+      <g fill="#f3d982" opacity=".55">
+        <path d="M101 243h9v12h-9zm56-42h10v13h-10zm151-51h12v13h-12zm197 20h12v14h-12zm115 53h10v14h-10zm166-76h11v14h-11zm98 76h10v14h-10z"/>
+      </g>
+      <path d="M0 365 960 330v210H0z" fill="url(#ground)"/>
+      <path d="M0 415 960 381M0 472 960 442M170 540l150-170m128 170 54-177m118 177-12-185m220 185-82-181" stroke="#64708f" stroke-opacity=".23" stroke-width="3"/>
+      <g fill="#b3d5ff" opacity=".7">
+        <path class="spark" d="m190 322 4 11 11 4-11 4-4 11-4-11-11-4 11-4z"/>
+        <path class="spark" d="m754 273 3 8 8 3-8 3-3 8-3-8-8-3 8-3z"/>
+        <path class="spark" d="m463 275 3 8 8 3-8 3-3 8-3-8-8-3 8-3z"/>
+      </g>
+      <g stroke="#c6d9ff" stroke-width="2" stroke-linecap="round" opacity=".35">
+        <path class="rain" d="M72 60v32m108 70v32m95-119v32m127 36v32m122-90v32m113 69v32m95-120v32m127 62v32M40 265v32m160-15v32m275-25v32m210-16v32m200-19v32"/>
+        <path class="rain" d="M130 105v28m168 88v28m153-108v28m203 48v28m236-144v28M82 372v28m168-41v28m250-18v28m218-43v28m177-12v28"/>
+      </g>
+      <g class="golden" filter="url(#glow)"><circle cx="626" cy="350" r="110" fill="#ffd978" opacity=".38"/><path d="M385 405q180-140 390-52" fill="none" stroke="#ffe8a6" stroke-width="9" opacity=".8"/></g>
+      <g class="monster" filter="url(#shadow)">
+        <path d="m558 360-24 110 33 8 42-91m89-20 48 101-31 16-70-81" fill="url(#stone)" stroke="#aab0c1" stroke-width="5"/>
+        <path d="m548 259-48-36-17 26 59 59m187-63 49-36 19 25-60 61" fill="url(#stone)" stroke="#aab0c1" stroke-width="5"/>
+        <path d="M545 259q69-56 147-6l20 111q-75 56-161 7z" fill="url(#stone)" stroke="#c1c6d4" stroke-width="6"/>
+        <path d="m544 278-29 54 28 27 35-52m113-24 43 47-31 35-36-47" fill="#687087" stroke="#b0b7c8" stroke-width="4"/>
+        <path d="m562 274 30-7m67 1 31 8" stroke="#151b29" stroke-width="12" stroke-linecap="round"/>
+        <path d="m574 283 16 4m68-4-16 4" stroke="#ffca65" stroke-width="7" stroke-linecap="round" filter="url(#glow)"/>
+        <path d="M612 297q16 12 32 0" fill="none" stroke="#252b3b" stroke-width="6" stroke-linecap="round"/>
+        <path class="crystal" d="m625 319 20 24-19 27-22-25z" fill="#ffbb58" stroke="#fff1ba" stroke-width="4" filter="url(#glow)"/>
+        <path d="m566 351-19 18 23 14 26-19m84-11 26 18-21 17-28-15" fill="#454d61"/>
+      </g>
+      <g class="shield"><ellipse cx="360" cy="385" rx="82" ry="115" fill="#6bdcff" fill-opacity=".12" stroke="#9af1ff" stroke-width="7" filter="url(#glow)"/><path d="M285 388q75-35 150 0" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="3"/></g>
+      <g class="hero" filter="url(#shadow)">
+        <path d="M290 414q40-32 81 0l28 99H271z" fill="url(#armor)" stroke="#c8d0ff" stroke-width="4"/>
+        <path d="m296 430-42 55 21 15 52-45m39-27 39 61-21 14-50-47" fill="#434d7e" stroke="#aebcff" stroke-width="4"/>
+        <path d="m302 501-18 29m77-29 16 29" stroke="#e2e8ff" stroke-width="12" stroke-linecap="round"/>
+        <path d="M302 323q-8-53 40-57 50 4 43 58l-13 30h-57z" fill="#24263f" stroke="#d8d6ff" stroke-width="4"/>
+        <path d="M304 311q-2-45 38-47-15 18-13 38-12 5-25 9" fill="#25243c"/>
+        <path d="M310 317q31-17 65 0l-5 41q-29 25-56-2z" fill="#f4cbb9" stroke="#ffe3d8" stroke-width="3"/>
+        <path d="m314 332 15 2m25-2 14-2" stroke="#272a49" stroke-width="4" stroke-linecap="round"/>
+        <path d="m328 334 5 1m20-1 5-1" stroke="#84e8ff" stroke-width="4" stroke-linecap="round"/>
+        <path d="m301 381-35 108 20 8 61-91m24-28 47 103-19 10-69-91" fill="#39456f" stroke="#b8c5ff" stroke-width="4"/>
+        <path d="m408 393 104-90" stroke="#88efff" stroke-width="12" stroke-linecap="round" filter="url(#glow)"/>
+        <path d="m403 396 108-94" stroke="#f4ffff" stroke-width="3" stroke-linecap="round"/>
+      </g>
+      <g class="kid" filter="url(#shadow)">
+        <path d="M190 433q29-20 58 0l10 78h-79z" fill="#e1ae45" stroke="#ffe6a3" stroke-width="4"/>
+        <path d="m194 497-7 33m56-33 10 33" stroke="#34354a" stroke-width="10" stroke-linecap="round"/>
+        <path d="M188 397q0-34 31-37 33 3 32 37l-7 30h-50z" fill="#f4c9a9" stroke="#ffe5cf" stroke-width="3"/>
+        <path d="M184 400q-4-47 34-48 38 1 38 48l-8-13q-27-4-51-20z" fill="#4a3b36"/>
+        <path d="m197 407 10 1m22-1 10-1" stroke="#33364b" stroke-width="4" stroke-linecap="round"/>
+        <path d="m206 410 4 1m18-1 4-1" stroke="#69cfff" stroke-width="3"/>
+      </g>
+      <g class="burst" filter="url(#glow)">
+        <circle cx="626" cy="350" r="86" fill="url(#magic)"/>
+        <path d="m626 231 14 82 78-49-58 66 84 16-85 8 46 72-66-59-22 87-9-88-68 56 48-71-86-8 84-17-55-64 75 47z" fill="#fff5c3"/>
+        <circle class="spark" cx="527" cy="281" r="7" fill="#fff"/><circle class="spark" cx="720" cy="281" r="8" fill="#fff"/>
+      </g>
+    </svg>
+  </div>
+  <div class="controls">
+    <button id="play" class="button" type="button">▶ Смотреть</button>
+    <button id="restart" class="button" type="button">↺ Сначала</button>
+    <button id="back" class="button" type="button">← Кадр</button>
+    <button id="next" class="button" type="button">Следующий →</button>
+    <input id="progress" type="range" min="0" max="60" value="0" aria-label="Перемотка">
+    <span id="clock" class="clock">00:00 / 01:00</span>
+  </div>
+  <div class="caption" aria-live="polite">
+    <strong id="shotTitle">Сцена 1 · Туман над городом</strong>
+    <p id="subtitle" class="sub">Среди дождя Мио прячется за обломком стены. Каменный зверь выходит из тумана.</p>
+    <span id="dialogue" class="note">Звук: гром, тяжёлые шаги, тревожная музыка.</span>
+  </div>
+  <p class="note">Это запускаемый браузерный аниматик — визуальный черновик мультфильма, не финальный CGI-рендер. Сценарий и промпты — в PDF.</p>
+</main>
+<script>
+const shots=[
+  {duration:8,title:'Сцена 1 · Туман над городом',subtitle:'Среди дождя Мио прячется за обломком стены. Каменный зверь выходит из тумана.',dialogue:'Звук: гром, тяжёлые шаги, тревожная музыка.'},
+  {duration:9,title:'Сцена 2 · Обещание',subtitle:'Акира встаёт между ребёнком и монстром. В её руке вспыхивает голубой меч.',dialogue:'Мио: «Ты не убежишь?» · Акира: «Нет. Я защищу тебя». '},
+  {duration:12,title:'Сцена 3 · Щит',subtitle:'Зверь наносит удар. Щит отбрасывает Акиру, но укрывает Мио. Героиня поднимается.',dialogue:'Звук: глухой удар, звон щита, музыка набирает силу.'},
+  {duration:12,title:'Сцена 4 · Слабое место',subtitle:'Акира уводит зверя подальше от ребёнка и замечает светящийся кристалл на его груди.',dialogue:'Акира: «Я вижу, что тебя мучает». '},
+  {duration:10,title:'Сцена 5 · Искра',subtitle:'Меч касается кристалла. Золотой свет гасит ярость, и монстр замирает.',dialogue:'Звук: звон кристалла, музыка становится тёплой.'},
+  {duration:9,title:'Сцена 6 · Новый друг',subtitle:'На рассвете зверь становится мирным каменным стражем. Мио берёт Акиру за руку.',dialogue:'Мио: «Ты победила?» · Акира: «Мы помогли ему». '}
+];
+const stage=document.getElementById('stage');
+const playButton=document.getElementById('play');
+const progress=document.getElementById('progress');
+const clock=document.getElementById('clock');
+let elapsed=0;
+let playing=false;
+let timer=null;
+function formatTime(seconds){return String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0')}
+function render(){
+  const index=shots.findIndex((shot,i)=>elapsed<shots.slice(0,i+1).reduce((sum,item)=>sum+item.duration,0));
+  const currentIndex=index<0?shots.length-1:index;
+  const shot=shots[currentIndex];
+  stage.className='stage shot-'+currentIndex;
+  document.getElementById('shotTitle').textContent=shot.title;
+  document.getElementById('subtitle').textContent=shot.subtitle;
+  document.getElementById('dialogue').textContent=shot.dialogue;
+  progress.value=elapsed;
+  clock.textContent=formatTime(elapsed)+' / 01:00';
+}
+function stop(){playing=false;clearInterval(timer);timer=null;playButton.textContent='▶ Смотреть'}
+function tick(){
+  if(elapsed>=60){elapsed=60;render();stop();playButton.textContent='↺ Просмотрен';return}
+  elapsed++;
+  render();
+}
+playButton.onclick=()=>{
+  if(elapsed>=60){elapsed=0;render()}
+  if(playing){stop();return}
+  playing=true;playButton.textContent='Ⅱ Пауза';timer=setInterval(tick,1000);
+};
+document.getElementById('restart').onclick=()=>{stop();elapsed=0;render()};
+document.getElementById('back').onclick=()=>{
+  const index=shots.findIndex((shot,i)=>elapsed<shots.slice(0,i+1).reduce((sum,item)=>sum+item.duration,0));
+  elapsed=shots.slice(0,Math.max(0,index-1)).reduce((sum,item)=>sum+item.duration,0);
+  render();
+};
+document.getElementById('next').onclick=()=>{
+  const index=shots.findIndex((shot,i)=>elapsed<shots.slice(0,i+1).reduce((sum,item)=>sum+item.duration,0));
+  elapsed=Math.min(60,shots.slice(0,index+1).reduce((sum,item)=>sum+item.duration,0));
+  render();
+};
+progress.oninput=()=>{elapsed=Number(progress.value);render()};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
+render();
+</script>
+</body>
+</html>

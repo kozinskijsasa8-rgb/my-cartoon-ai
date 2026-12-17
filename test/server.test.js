@@ -45,6 +45,9 @@ test('serves the studio as HTML', async () => {
 
   const loginPage = await fetch(baseUrl);
   assert.match(await loginPage.text(), /Закрытая студия/);
+  const privatePdfWithoutSession = await fetch(`${baseUrl}/storyboard.pdf`);
+  assert.match(privatePdfWithoutSession.headers.get('content-type'), /text\/html/);
+  assert.match(await privatePdfWithoutSession.text(), /Закрытая студия/);
 
   const response = await fetch(baseUrl, { headers: { Cookie: cookie } });
   assert.equal(response.status, 200);
@@ -58,6 +61,19 @@ test('serves the studio as HTML', async () => {
   assert.match(html, /toggleLocation/);
   assert.match(html, /shareLocation/);
   assert.match(html, /visibilitychange/);
+
+  for (const [asset, contentType] of [
+    ['/anime.html', /text\/html/],
+    ['/storyboard.pdf', /application\/pdf/]
+  ]) {
+    const assetResponse = await fetch(`${baseUrl}${asset}`, { headers: { Cookie: cookie } });
+    assert.equal(assetResponse.status, 200);
+    assert.match(assetResponse.headers.get('content-type'), contentType);
+    assert.equal(assetResponse.headers.get('cache-control'), 'private, no-store');
+    const bytes = Buffer.from(await assetResponse.arrayBuffer());
+    assert.ok(bytes.length > 0);
+    if (asset.endsWith('.pdf')) assert.equal(bytes.subarray(0, 5).toString(), '%PDF-');
+  }
 });
 
 test('browser script has valid JavaScript syntax', () => {
@@ -67,6 +83,13 @@ test('browser script has valid JavaScript syntax', () => {
   assert.match(html, /data-v="chat"/);
   assert.match(html, /id="chatForm"/);
   assert.doesNotThrow(() => new Function(script[1]));
+  const animatic = fs.readFileSync(path.join(__dirname, '..', 'anime.html'), 'utf8');
+  const animaticScripts = [...animatic.matchAll(/<script>([\s\S]*?)<\/script>/g)];
+  assert.ok(animaticScripts.length, 'expected animatic controls');
+  for (const [, animaticScript] of animaticScripts) {
+    assert.doesNotThrow(() => new Function(animaticScript));
+  }
+  assert.match(animatic, /Искра-хранительница/);
 });
 
 test('generates text with the selected OpenAI or Claude provider', async t => {
