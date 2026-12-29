@@ -359,7 +359,7 @@ function animateScene(time){
   scene.fog.color.set(time>51?'#8a806e':'#232947');
   scene.background.set(time>51?'#caa879':'#141a32');
   rain.visible=!motionReduced&&time<52;
-  sparkMat.opacity=index===4?THREE.MathUtils.sin(local*Math.PI):index===5?.45:0;
+  sparkMat.opacity=index===4?Math.sin(local*Math.PI):index===5?.45:0;
   if(index===4&&previousShot!==4)scatterSparks();
   previousShot=index;
 }

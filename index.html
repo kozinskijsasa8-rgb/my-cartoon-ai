@@ -186,8 +186,9 @@ try {
 } catch {
   d={title:'',genre:'Приключения',idea:'',style:'',stitle:'',text:'',chars:[],scenes:[]};
 }
-d.chars=Array.isArray(d.chars)?d.chars:[];
-d.scenes=Array.isArray(d.scenes)?d.scenes:[];
+d=d||{};
+d.chars=Array.isArray(d.chars)?d.chars.filter(Boolean):[];
+d.scenes=Array.isArray(d.scenes)?d.scenes.filter(Boolean):[];
 d.chat=Array.isArray(d.chat)
   ?d.chat.filter(message=>message&&['user','assistant'].includes(message.role)&&typeof message.content==='string').slice(-50)
   :[];
@@ -199,8 +200,12 @@ let locationWatchId=null;
 let currentPosition=null;
 
 function save(){
-  localStorage.setItem(K,JSON.stringify(d));
-  $('status').textContent=' ✓ Сохранено';
+  try{
+    localStorage.setItem(K,JSON.stringify(d));
+    $('status').textContent=' ✓ Сохранено';
+  }catch{
+    $('status').textContent=' ⚠ Не сохранилось: сделай экспорт';
+  }
 }
 function render(){
   $('charlist').replaceChildren();
@@ -211,7 +216,7 @@ function render(){
     const remove=document.createElement('button');
     remove.className='danger';
     remove.textContent='Удалить';
-    remove.onclick=()=>{d.chars.splice(index,1);save();render()};
+    remove.onclick=()=>{if(!confirm('Удалить персонажа?'))return;d.chars.splice(index,1);save();render()};
     item.append(remove);
     $('charlist').append(item);
   });
@@ -223,7 +228,7 @@ function render(){
     const remove=document.createElement('button');
     remove.className='danger';
     remove.textContent='Удалить';
-    remove.onclick=()=>{d.scenes.splice(index,1);save();render()};
+    remove.onclick=()=>{if(!confirm('Удалить сцену?'))return;d.scenes.splice(index,1);save();render()};
     item.append(remove);
     $('scenelist').append(item);
   });
@@ -277,6 +282,7 @@ $('save').onclick=()=>{
   ['title','genre','idea','style'].forEach(key=>d[key]=$(key).value);
   save();
 };
+['title','genre','idea','style','stitle','text'].forEach(key=>$(key).addEventListener('input',()=>{d[key]=$(key).value;save()}));
 $('savescript').onclick=()=>{d.stitle=$('stitle').value;d.text=$('text').value;save()};
 $('addchar').onclick=()=>{
   if(!$('cname').value.trim())return alert('Укажи имя');
@@ -304,6 +310,9 @@ $('import').onchange=async event=>{
     if(!file) return;
     const imported=JSON.parse(await file.text());
     if(!imported||!Array.isArray(imported.chars)||!Array.isArray(imported.scenes))throw new Error('Invalid backup');
+    if(!confirm('Заменить текущий проект копией из файла?')){event.target.value='';return}
+    imported.chars=imported.chars.filter(Boolean);imported.scenes=imported.scenes.filter(Boolean);
+    voiceRepliesEnabled=imported.voiceReplies!==false;
     d=imported;d.chat=Array.isArray(d.chat)?d.chat.filter(m=>m&&['user','assistant'].includes(m.role)&&typeof m.content==='string').slice(-50):[];save();load();alert('Импорт выполнен');
   }catch{
     alert('Файл резервной копии не распознан');
@@ -320,7 +329,12 @@ async function generateRequest(options){
     }
     options.headers['X-App-Password']=encodeURIComponent(password);
   }
-  const response=await fetch(API_BASE+'/api/generate',options);
+  let response;
+  try{
+    response=await fetch(API_BASE+'/api/generate',options);
+  }catch{
+    throw new Error('Нет связи с AI-сервером. Проверь интернет или VPN.');
+  }
   if(API_BASE&&response.status===401)localStorage.removeItem('mcaiPassword');
   return response;
 }
@@ -332,12 +346,10 @@ async function checkProviderAvailability(){
     const selected=$('provider').value;
     const available=selected==='openai'?status.openai:status.anthropic;
     $('providerStatus').textContent=available
-      ?'Модель подключена'
+      ?(status[selected+'Free']?'Отвечает бесплатная Llama (платного ключа нет)':'Модель подключена')
       :'Для этой модели не задан API-ключ на сервере';
     $('providerStatus').classList.toggle('error',!available);
-    $('chatProviderStatus').textContent=available
-      ?'Модель подключена'
-      :'Для этой модели не задан API-ключ на сервере';
+    $('chatProviderStatus').textContent=$('providerStatus').textContent;
     $('chatProviderStatus').classList.toggle('error',!available);
   }catch{
     $('providerStatus').textContent=API_BASE
@@ -387,7 +399,7 @@ $('generate').onclick=async()=>{
       headers:{'Content-Type':'application/json'},
       body:JSON.stringify({provider:$('provider').value,prompt})
     });
-    const data=await response.json();
+    const data=await response.json().catch(()=>({error:'Сервер вернул непонятный ответ ('+response.status+')'}));
     if(!response.ok)throw new Error(data.error||'Ошибка генерации');
     generatedText=data.text;
     result.textContent=generatedText;
@@ -583,7 +595,7 @@ $('chatForm').onsubmit=async event=>{
       headers:{'Content-Type':'application/json'},
       body:JSON.stringify({provider:$('chatProvider').value,prompt,attachments:images})
     });
-    const data=await response.json();
+    const data=await response.json().catch(()=>({error:'Сервер вернул непонятный ответ ('+response.status+')'}));
     if(!response.ok)throw new Error(data.error||'Ошибка генерации');
     $('chatInput').value='';
     selectedChatFiles=[];
@@ -624,7 +636,7 @@ $('chatInput').onkeydown=event=>{
   }
 };
 $('clearChat').onclick=()=>{
-  if(!d.chat.length||!confirm('Очистить всю переписку?'))return;
+  if(chatBusy||!d.chat.length||!confirm('Очистить всю переписку?'))return;
   d.chat=[];
   save();
   renderChat();
