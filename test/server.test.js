@@ -259,3 +259,17 @@ test('reports an unconfigured provider without making an upstream request', asyn
   });
   assert.equal(response.status, 503);
 });
+
+test('a malformed request path gets 400 instead of crashing', async () => {
+  const net = require('node:net');
+  const reply = await new Promise((resolve, reject) => {
+    let data = '';
+    const socket = net.connect(server.address().port, '127.0.0.1', () => socket.end('GET // HTTP/1.1\r\nHost: x\r\nConnection: close\r\n\r\n'));
+    socket.on('data', chunk => { data += chunk; }).on('end', () => resolve(data)).on('error', reject);
+  });
+  assert.match(reply, /^HTTP\/1\.1 400/);
+});
+
+test('animatic does not call a missing MathUtils.sin', () => {
+  assert.doesNotMatch(fs.readFileSync(path.join(__dirname, '..', 'anime.html'), 'utf8'), /MathUtils\.sin/);
+});
