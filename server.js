@@ -202,7 +202,13 @@ function createServer({ env = process.env, fetchImpl = fetch } = {}) {
   }
 
   return http.createServer(async (request, response) => {
-    const url = new URL(request.url, 'http://localhost');
+    let url;
+    try {
+      url = new URL(request.url, 'http://localhost');
+    } catch {
+      sendJson(response, 400, { error: 'Неверный адрес запроса' });
+      return;
+    }
 
     const publicAsset = PUBLIC_ASSETS.get(url.pathname);
     if (request.method === 'GET' && publicAsset) {
@@ -225,7 +231,11 @@ function createServer({ env = process.env, fetchImpl = fetch } = {}) {
       }
 
       const address = clientAddress(request);
-      const attempts = loginAttempts.get(address);
+      let attempts = loginAttempts.get(address);
+      if (attempts && attempts.lockedUntil && attempts.lockedUntil <= Date.now()) {
+        loginAttempts.delete(address);
+        attempts = undefined;
+      }
       if (attempts && attempts.lockedUntil > Date.now()) {
         sendJson(response, 429, { error: 'Слишком много попыток. Повтори вход позже.' });
         return;
