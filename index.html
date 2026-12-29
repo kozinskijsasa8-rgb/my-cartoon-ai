@@ -176,6 +176,10 @@
 </main>
 <script>
 const K='mcaistudio1';
+// GitHub Pages has no server of its own, so it uses the Worker; otherwise same origin.
+const API_BASE=location.hostname.endsWith('.github.io')
+  ?'https://my-cartoon-ai-studio-api.kozinskijsasa8.workers.dev'
+  :'';
 let d;
 try {
   d=JSON.parse(localStorage.getItem(K))||{title:'',genre:'Приключения',idea:'',style:'',stitle:'',text:'',chars:[],scenes:[]};
@@ -308,7 +312,7 @@ $('import').onchange=async event=>{
 };
 async function checkProviderAvailability(){
   try{
-    const response=await fetch('https://my-cartoon-ai-studio-api.kozinskijsasa8.workers.dev/api/status');
+    const response=await fetch(API_BASE+'/api/status');
     if(!response.ok)throw new Error('Не удалось проверить подключение');
     const status=await response.json();
     const selected=$('provider').value;
@@ -362,7 +366,7 @@ $('generate').onclick=async()=>{
     'Пожелания пользователя: '+($('request').value.trim()||'нет')
   ].join('\n\n');
   try{
-    const response=await fetch('https://my-cartoon-ai-studio-api.kozinskijsasa8.workers.dev/api/generate',{
+    const response=await fetch(API_BASE+'/api/generate',{
       method:'POST',
       headers:{'Content-Type':'application/json'},
       body:JSON.stringify({provider:$('provider').value,prompt})
@@ -558,7 +562,7 @@ $('chatForm').onsubmit=async event=>{
     const images=selectedChatFiles
       .filter(file=>file.type==='image')
       .map(({mimeType,data})=>({mimeType,data}));
-    const response=await fetch('https://my-cartoon-ai-studio-api.kozinskijsasa8.workers.dev/api/generate',{
+    const response=await fetch(API_BASE+'/api/generate',{
       method:'POST',
       headers:{'Content-Type':'application/json'},
       body:JSON.stringify({provider:$('chatProvider').value,prompt,attachments:images})
