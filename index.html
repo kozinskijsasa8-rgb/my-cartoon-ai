@@ -304,12 +304,26 @@ $('import').onchange=async event=>{
     if(!file) return;
     const imported=JSON.parse(await file.text());
     if(!imported||!Array.isArray(imported.chars)||!Array.isArray(imported.scenes))throw new Error('Invalid backup');
-    d=imported;save();load();alert('Импорт выполнен');
+    d=imported;d.chat=Array.isArray(d.chat)?d.chat.filter(m=>m&&['user','assistant'].includes(m.role)&&typeof m.content==='string').slice(-50):[];save();load();alert('Импорт выполнен');
   }catch{
     alert('Файл резервной копии не распознан');
   }
   event.target.value='';
 };
+async function generateRequest(options){
+  // The Worker asks for the studio password; the local server uses its own session.
+  if(API_BASE){
+    let password=localStorage.getItem('mcaiPassword');
+    if(!password){
+      password=prompt('Пароль студии')||'';
+      localStorage.setItem('mcaiPassword',password);
+    }
+    options.headers['X-App-Password']=encodeURIComponent(password);
+  }
+  const response=await fetch(API_BASE+'/api/generate',options);
+  if(API_BASE&&response.status===401)localStorage.removeItem('mcaiPassword');
+  return response;
+}
 async function checkProviderAvailability(){
   try{
     const response=await fetch(API_BASE+'/api/status');
@@ -326,7 +340,9 @@ async function checkProviderAvailability(){
       :'Для этой модели не задан API-ключ на сервере';
     $('chatProviderStatus').classList.toggle('error',!available);
   }catch{
-    $('providerStatus').textContent='Запусти приложение командой npm start, чтобы подключить AI';
+    $('providerStatus').textContent=API_BASE
+      ?'AI-сервер не отвечает. Проверь воркер и интернет или VPN.'
+      :'Запусти приложение командой npm start, чтобы подключить AI';
     $('providerStatus').classList.add('error');
     $('chatProviderStatus').textContent='Не удалось проверить подключение к AI';
     $('chatProviderStatus').classList.add('error');
@@ -362,11 +378,11 @@ $('generate').onclick=async()=>{
   const prompt=[
     'Ты — помощник сценариста мультфильмов. Отвечай на русском языке.',
     'Задача: '+taskLabels[$('task').value]+'.',
-    'Контекст проекта (JSON):\n'+projectContext(),
-    'Пожелания пользователя: '+($('request').value.trim()||'нет')
+    'Контекст проекта (JSON, может быть обрезан):\n'+projectContext().slice(0,8000),
+    'Пожелания пользователя: '+($('request').value.trim().slice(0,3000)||'нет')
   ].join('\n\n');
   try{
-    const response=await fetch(API_BASE+'/api/generate',{
+    const response=await generateRequest({
       method:'POST',
       headers:{'Content-Type':'application/json'},
       body:JSON.stringify({provider:$('provider').value,prompt})
@@ -562,7 +578,7 @@ $('chatForm').onsubmit=async event=>{
     const images=selectedChatFiles
       .filter(file=>file.type==='image')
       .map(({mimeType,data})=>({mimeType,data}));
-    const response=await fetch(API_BASE+'/api/generate',{
+    const response=await generateRequest({
       method:'POST',
       headers:{'Content-Type':'application/json'},
       body:JSON.stringify({provider:$('chatProvider').value,prompt,attachments:images})
@@ -580,6 +596,9 @@ $('chatForm').onsubmit=async event=>{
     $('chatStatus').textContent=voiceRepliesEnabled?'Ответ получен, озвучиваю':'Ответ получен';
     speakChatReply(data.text);
   }catch(error){
+    d.chat.pop();
+    save();
+    renderChat();
     $('chatStatus').textContent=error.message||'Не удалось связаться с AI-сервисом';
     $('chatStatus').classList.add('error');
   }finally{
@@ -660,6 +679,11 @@ $('voiceReplies').onclick=()=>{
   $('chatStatus').textContent=voiceRepliesEnabled?'Ответы будут озвучиваться':'Озвучивание ответов выключено';
 };
 $('logout').onclick=async()=>{
+  if(API_BASE){
+    localStorage.removeItem('mcaiPassword');
+    location.reload();
+    return;
+  }
   await fetch('/api/logout',{method:'POST'});
   location.replace('/');
 };
